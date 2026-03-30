@@ -1,0 +1,49 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>PDAS Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- TailwindCSS via CDN (fastest way for prototypes) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Optional: your app stylesheet (keep if you want extra rules) -->
+  <link rel="stylesheet" href="{% static 'pdas/styles.css' %}">
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <!-- Top bar -->
+  <header class="bg-white/80 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-9 w-9 rounded-xl bg-indigo-600 text-white grid place-items-center font-bold">🔒</div>
+        <div>
+          <div class="font-semibold">PDAS Dashboard</div>
+          <div class="text-xs text-slate-500">Predictive Dynamic Authentication System</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-6 text-sm">
+        <nav class="hidden md:flex gap-4">
+          <a class="text-indigo-600 hover:underline" href="{% url 'home' %}">Home</a>
+          <a class="hover:underline" href="{% url 'register' %}">Register</a>
+          <a class="hover:underline" href="{% url 'login' %}">Login</a>
+          <a class="hover:underline" href="{% url 'dashboard' %}">Dashboard</a>
+          <a class="hover:underline" href="{% url 'logout' %}">Logout</a>
+        </nav>
+        {% if request.user.is_authenticated %}
+          <div class="hidden sm:block text-right">
+            <div class="font-medium">{{ request.user.username }}</div>
+            <div class="text-xs text-slate-500">
+              {% if request.user.is_superuser %}System Administrator{% else %}Authenticated{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Page -->
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

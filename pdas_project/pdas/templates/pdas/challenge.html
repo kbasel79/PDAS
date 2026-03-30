@@ -1,0 +1,38 @@
+{% extends 'pdas/base.html' %}
+{% block content %}
+
+<div class="challenge-wrap">
+  <h2>Your PDAS Dynamic Password</h2>
+
+  <div class="code-card">
+    <div class="code-value" id="code">{{ code }}</div>
+    <div class="code-meta">
+      <span class="countdown"><span id="left">{{ expires_in }}</span>s left</span>
+      <span class="period">window: {{ step }}s</span>
+    </div>
+  </div>
+
+  <form method="post" action="{% url 'verify' %}" class="verify-form">
+    {% csrf_token %}
+    <input class="code-input" name="code" id="codeInput" placeholder="Enter dynamic password" autocomplete="one-time-code" autofocus />
+    <button class="btn-primary" type="submit">Verify</button>
+  </form>
+</div>
+
+<script>
+  // simple countdown + refresh on expiry
+  let r = {{ expires_in }};
+  const leftEl = document.getElementById('left');
+  const tick = setInterval(()=>{
+    r--; if (r < 0) { clearInterval(tick); location.reload(); return; }
+    leftEl.textContent = r;
+  }, 1000);
+
+  // convenience: click the big code copies to clipboard
+  const codeEl = document.getElementById('code');
+  codeEl.addEventListener('click', async ()=>{
+    try { await navigator.clipboard.writeText(codeEl.textContent.trim()); codeEl.classList.add('copied'); setTimeout(()=>codeEl.classList.remove('copied'), 700); } catch(e){}
+  });
+</script>
+
+{% endblock %}
